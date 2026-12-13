@@ -1,200 +1,341 @@
 #!/usr/bin/env python3
 """
-ReaFull Theme Customizer & Enhancer.
-Applies subtle signature styling (modern cyan/amber studio palette, playhead,
-time selection, markers, fonts, and clean ReaFull naming) to the 4 themes.
+ReaFull Theme Customizer, Consolidator & Icon Unifier.
+Consolidates ReaFull ColorThemes into 4 stylized studio themes:
+  - ReaFull (Standard Studio Slate)
+  - ReaFull Pro (Obsidian Dark Console)
+  - ReaPT (Pro Tools Dark - Default)
+  - ReaPTC (Pro Tools Classic)
+Unifies toolbar PNG icons across all 4 themes and Data/toolbar_icons/.
 """
 
 import os
 import shutil
-import zipfile
 import tempfile
-import re
+import zipfile
+from pathlib import Path
 
-THEMES_DIR = "/mnt/DEV/projects/repos/julesklord/ReaFull/assets/ColorThemes"
+BASE_DIR = Path(__file__).resolve().parent.parent
+THEMES_DIR = BASE_DIR / "assets" / "ColorThemes"
+DATA_TOOLBAR_DIR = BASE_DIR / "assets" / "Data" / "toolbar_icons"
 
-# Windows COLORREF is 0x00BBGGRR -> R + (G << 8) + (B << 16)
-def rgb_to_reaper(r, g, b):
+
+def rgb_to_reaper(r: int, g: int, b: int) -> int:
+    """Convert RGB (0-255) to REAPER 0x00BBGGRR COLORREF integer."""
     return r + (g << 8) + (b << 16)
 
-# Signature ReaFull Color Palette
-REAFULL_CYAN = rgb_to_reaper(0, 212, 255)         # Electric Cyan (Playhead / Active Marker)
-REAFULL_AMBER = rgb_to_reaper(245, 166, 35)       # Warm Studio Amber (Regions / Accents)
-REAFULL_CURSOR = rgb_to_reaper(225, 245, 255)      # Crisp Ice Blue Cursor
-REAFULL_GRID = rgb_to_reaper(45, 48, 54)           # Refined subtle dark grid
 
 THEME_SPECS = [
     {
-        "zip_name": "ReaFull Pro.ReaperThemeZip",
+        "src_zip": "ReaFull Gray.ReaperThemeZip",
+        "out_zip": "ReaFull.ReaperThemeZip",
+        "theme_name": "ReaFull",
+        "colors": {
+            "col_main_bg2": rgb_to_reaper(31, 36, 44),      # #1F242C
+            "col_main_text2": rgb_to_reaper(228, 236, 245), # #E4ECF5
+            "col_arrangebg": rgb_to_reaper(36, 41, 51),     # #242933
+            "col_tl_bg": rgb_to_reaper(32, 37, 46),         # #20252E
+            "col_tr1_bg": rgb_to_reaper(74, 81, 92),        # #4A515C
+            "col_tr2_bg": rgb_to_reaper(67, 74, 84),        # #434A54
+            "col_seltrack": rgb_to_reaper(38, 73, 97),      # #264961
+            "col_seltrack2": rgb_to_reaper(45, 85, 112),    # #2D5570
+            "playcursor_color": rgb_to_reaper(0, 212, 255), # #00D4FF
+            "col_cursor": rgb_to_reaper(225, 245, 255),     # #E1F5FF
+            "col_cursor2": rgb_to_reaper(0, 212, 255),      # #00D4FF
+            "col_marker": rgb_to_reaper(0, 212, 255),       # #00D4FF
+            "col_region": rgb_to_reaper(245, 166, 35),      # #F5A623
+            "arrange_vgrid": rgb_to_reaper(52, 59, 71),     # #343B47
+        },
+    },
+    {
+        "src_zip": "ReaFull Pro.ReaperThemeZip",
+        "out_zip": "ReaFull Pro.ReaperThemeZip",
         "theme_name": "ReaFull Pro",
-        "old_theme_name": "ReArtist 2.0 Pro",
-        "cursor_color": REAFULL_CYAN,
-        "region_color": REAFULL_AMBER,
-        "grid_v": rgb_to_reaper(48, 52, 60),
+        "colors": {
+            "col_main_bg2": rgb_to_reaper(20, 24, 32),      # #141820
+            "col_main_text2": rgb_to_reaper(220, 230, 242), # #DCE6F2
+            "col_arrangebg": rgb_to_reaper(24, 29, 38),     # #181D26
+            "col_tl_bg": rgb_to_reaper(20, 25, 34),         # #141922
+            "col_tr1_bg": rgb_to_reaper(37, 43, 54),        # #252B36
+            "col_tr2_bg": rgb_to_reaper(32, 38, 48),        # #202630
+            "col_seltrack": rgb_to_reaper(27, 59, 80),      # #1B3B50
+            "col_seltrack2": rgb_to_reaper(34, 72, 96),     # #224860
+            "playcursor_color": rgb_to_reaper(0, 212, 255), # #00D4FF
+            "col_cursor": rgb_to_reaper(225, 245, 255),     # #E1F5FF
+            "col_cursor2": rgb_to_reaper(0, 212, 255),      # #00D4FF
+            "col_marker": rgb_to_reaper(0, 212, 255),       # #00D4FF
+            "col_region": rgb_to_reaper(245, 166, 35),      # #F5A623
+            "arrange_vgrid": rgb_to_reaper(42, 49, 62),     # #2A313E
+        },
     },
     {
-        "zip_name": "ReaFull Dark.ReaperThemeZip",
-        "theme_name": "ReaFull Dark",
-        "old_theme_name": "ReArtist 2.0 Dark",
-        "cursor_color": REAFULL_CYAN,
-        "region_color": REAFULL_AMBER,
-        "grid_v": rgb_to_reaper(35, 38, 44),
+        "src_zip": "ReaFull PT Dark.ReaperThemeZip",
+        "out_zip": "ReaPT.ReaperThemeZip",
+        "theme_name": "ReaPT",
+        "colors": {
+            "col_main_bg2": rgb_to_reaper(31, 34, 39),      # #1F2227
+            "col_main_text2": rgb_to_reaper(216, 226, 236), # #D8E2EC
+            "col_arrangebg": rgb_to_reaper(35, 39, 45),     # #23272D
+            "col_tl_bg": rgb_to_reaper(28, 31, 36),         # #1C1F24
+            "col_tr1_bg": rgb_to_reaper(58, 63, 71),        # #3A3F47
+            "col_tr2_bg": rgb_to_reaper(53, 58, 66),        # #353A42
+            "col_seltrack": rgb_to_reaper(27, 73, 120),     # #1B4978
+            "col_seltrack2": rgb_to_reaper(33, 86, 140),    # #21568C
+            "playcursor_color": rgb_to_reaper(0, 212, 255), # #00D4FF
+            "col_cursor": rgb_to_reaper(225, 245, 255),     # #E1F5FF
+            "col_cursor2": rgb_to_reaper(0, 212, 255),      # #00D4FF
+            "col_marker": rgb_to_reaper(0, 212, 255),       # #00D4FF
+            "col_region": rgb_to_reaper(245, 166, 35),      # #F5A623
+            "arrange_vgrid": rgb_to_reaper(48, 53, 62),     # #30353E
+        },
     },
     {
-        "zip_name": "ReaFull Gray.ReaperThemeZip",
-        "theme_name": "ReaFull Gray",
-        "old_theme_name": "ReArtist 2.0 Gray",
-        "cursor_color": REAFULL_CYAN,
-        "region_color": REAFULL_AMBER,
-        "grid_v": rgb_to_reaper(60, 64, 72),
-    },
-    {
-        "zip_name": "ReaFull Light.ReaperThemeZip",
-        "theme_name": "ReaFull Light",
-        "old_theme_name": "ReArtist 2.0 Light",
-        "cursor_color": rgb_to_reaper(0, 150, 200),
-        "region_color": rgb_to_reaper(210, 120, 20),
-        "grid_v": rgb_to_reaper(200, 204, 210),
+        "src_zip": "ReaFull PT Classic.ReaperThemeZip",
+        "out_zip": "ReaPTC.ReaperThemeZip",
+        "theme_name": "ReaPTC",
+        "colors": {
+            "col_main_bg2": rgb_to_reaper(66, 70, 77),      # #42464D
+            "col_main_text2": rgb_to_reaper(230, 236, 242), # #E6ECF2
+            "col_arrangebg": rgb_to_reaper(134, 140, 149),  # #868C95
+            "col_tl_bg": rgb_to_reaper(77, 82, 91),         # #4D525B
+            "col_tr1_bg": rgb_to_reaper(184, 189, 196),     # #B8BDC4
+            "col_tr2_bg": rgb_to_reaper(176, 182, 190),     # #B0B6BE
+            "col_seltrack": rgb_to_reaper(24, 66, 112),     # #184270
+            "col_seltrack2": rgb_to_reaper(30, 79, 133),    # #1E4F85
+            "playcursor_color": rgb_to_reaper(0, 136, 184), # #0088B8
+            "col_cursor": rgb_to_reaper(16, 24, 32),        # #101820
+            "col_cursor2": rgb_to_reaper(0, 136, 184),      # #0088B8
+            "col_marker": rgb_to_reaper(0, 122, 166),       # #007AA6
+            "col_region": rgb_to_reaper(212, 130, 26),      # #D4821A
+            "arrange_vgrid": rgb_to_reaper(116, 122, 132),  # #747A84
+        },
     },
 ]
 
-def enhance_theme_file(content, spec):
-    lines = content.splitlines()
-    out_lines = []
-    
-    # Track keys to update
-    keys_to_set = {
-        "ui_img": spec["theme_name"],
-        "playcursor_color": str(spec["cursor_color"]),
-        "col_cursor": str(REAFULL_CURSOR),
-        "col_cursor2": str(spec["cursor_color"]),
-        "col_marker": str(spec["cursor_color"]),
-        "col_region": str(spec["region_color"]),
-        "arrange_vgrid": str(spec["grid_v"]),
-    }
-    seen_keys = set()
+OBSOLETE_ZIPS = [
+    "ReaFull Dark.ReaperThemeZip",
+    "ReaFull Gray.ReaperThemeZip",
+    "ReaFull Light.ReaperThemeZip",
+    "ReaFull PT Dark.ReaperThemeZip",
+    "ReaFull PT Classic.ReaperThemeZip",
+]
 
-    for line in lines:
+
+def is_toolbar_asset(filename: str) -> bool:
+    low = filename.lower()
+    if not low.endswith(".png"):
+        return False
+    return (
+        low.startswith("toolbar_")
+        or low.startswith("animation_toolbar_")
+        or low == "composite_toolbar_overlay.png"
+    )
+
+
+def collect_icon_superset(themes_dir: Path) -> dict:
+    """Collect 1x, 150/, and 200/ toolbar icon bytes from all existing theme archives."""
+    pool = {"1x": {}, "150": {}, "200": {}}
+    # Prefer PT Dark / PT Classic / Pro ordering so richer icons win first
+    zips = sorted(themes_dir.glob("*.ReaperThemeZip"), key=lambda p: ("PT" not in p.name, p.name))
+    for zp in zips:
+        with zipfile.ZipFile(zp, "r") as zf:
+            for member in zf.namelist():
+                if member.endswith("/"):
+                    continue
+                parts = member.split("/")
+                fname = parts[-1]
+                if not is_toolbar_asset(fname):
+                    continue
+                if len(parts) >= 3 and parts[1] in ("150", "200"):
+                    bucket = parts[1]
+                elif len(parts) <= 2:
+                    bucket = "1x"
+                else:
+                    continue
+                if fname not in pool[bucket]:
+                    pool[bucket][fname] = zf.read(member)
+    return pool
+
+
+def enhance_theme_file(content: str, spec: dict) -> str:
+    keys_to_set = {"ui_img": spec["theme_name"]}
+    for k, v in spec["colors"].items():
+        keys_to_set[k] = str(v)
+
+    seen = set()
+    out_lines = []
+    for line in content.splitlines():
         if "=" in line:
-            k, v = line.split("=", 1)
+            k, _ = line.split("=", 1)
             k_trim = k.strip()
             if k_trim in keys_to_set:
                 out_lines.append(f"{k_trim}={keys_to_set[k_trim]}")
-                seen_keys.add(k_trim)
-            else:
-                out_lines.append(line)
-        else:
-            out_lines.append(line)
+                seen.add(k_trim)
+                continue
+        out_lines.append(line)
 
     for k, v in keys_to_set.items():
-        if k not in seen_keys:
+        if k not in seen:
             out_lines.append(f"{k}={v}")
 
     return "\n".join(out_lines) + "\n"
 
-def enhance_rtconfig(content, spec):
-    lines = content.splitlines()
+
+def enhance_rtconfig(content: str, spec: dict) -> str:
     out_lines = []
-    
-    for line in lines:
-        if line.strip().startswith("adjuster_script"):
+    for line in content.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("adjuster_script"):
             out_lines.append('adjuster_script "ReaFull_theme_adjuster.lua"')
-        elif "ReArtist" in line and not line.strip().startswith(";"):
-            out_lines.append(line.replace("ReArtist", "ReaFull"))
+        elif not stripped.startswith(";"):
+            updated = (
+                line.replace("ReaTools Ultimate V2.33", spec["theme_name"])
+                .replace("ReaTools Ultimate", spec["theme_name"])
+                .replace("ReaTools", spec["theme_name"])
+                .replace("ReArtist", "ReaFull")
+            )
+            out_lines.append(updated)
         else:
             out_lines.append(line)
-
     return "\n".join(out_lines) + "\n"
 
-def process_theme(spec):
-    zip_path = os.path.join(THEMES_DIR, spec["zip_name"])
-    if not os.path.exists(zip_path):
-        print(f"[!] Theme zip not found: {zip_path}")
-        return
 
-    print(f"[*] Enhancing theme: {spec['theme_name']}...")
-    temp_dir = tempfile.mkdtemp(prefix="reafull_theme_")
-    
+def pick_primary_theme_file(temp_path: Path) -> Path:
+    theme_files = sorted(temp_path.glob("*.ReaperTheme"))
+    if not theme_files:
+        raise FileNotFoundError("No .ReaperTheme file found inside archive")
+    for tf in theme_files:
+        if "ReaFull" in tf.name:
+            return tf
+    return theme_files[0]
+
+
+def find_resource_folder(temp_path: Path, theme_text: str) -> Path:
+    for line in theme_text.splitlines():
+        if line.startswith("ui_img="):
+            candidate = temp_path / line.split("=", 1)[1].strip()
+            if candidate.is_dir():
+                return candidate
+    for rt in temp_path.rglob("rtconfig.txt"):
+        return rt.parent
+    raise FileNotFoundError("Could not locate theme image resource directory")
+
+
+def unify_icons_in_folder(res_dir: Path, pool: dict) -> int:
+    added = 0
+    for fname, data in pool["1x"].items():
+        target = res_dir / fname
+        if not target.exists():
+            target.write_bytes(data)
+            added += 1
+
+    for scale in ("150", "200"):
+        scale_dir = res_dir / scale
+        if scale_dir.is_dir():
+            for fname, data in pool[scale].items():
+                target = scale_dir / fname
+                if not target.exists():
+                    target.write_bytes(data)
+                    added += 1
+    return added
+
+
+def sync_data_toolbar_icons(pool: dict) -> int:
+    DATA_TOOLBAR_DIR.mkdir(parents=True, exist_ok=True)
+    added = 0
+    for fname, data in pool["1x"].items():
+        if not fname.lower().startswith("toolbar_"):
+            continue
+        target = DATA_TOOLBAR_DIR / fname
+        if not target.exists():
+            target.write_bytes(data)
+            added += 1
+    return added
+
+
+def build_theme(spec: dict, pool: dict, staging_dir: Path) -> Path:
+    src_zip = THEMES_DIR / spec["src_zip"]
+    if not src_zip.exists():
+        raise FileNotFoundError(f"Missing source theme zip: {src_zip}")
+
+    work_dir = Path(tempfile.mkdtemp(prefix=f"reafull_{spec['theme_name']}_"))
     try:
-        # 1. Unzip
-        with zipfile.ZipFile(zip_path, 'r') as zf:
-            zf.extractall(temp_dir)
+        with zipfile.ZipFile(src_zip, "r") as zf:
+            zf.extractall(work_dir)
 
-        # 2. Find and rename .ReaperTheme file
-        old_theme_fn = None
-        for f in os.listdir(temp_dir):
-            if f.endswith(".ReaperTheme"):
-                old_theme_fn = f
-                break
+        primary_tf = pick_primary_theme_file(work_dir)
+        theme_text = primary_tf.read_text(encoding="utf-8", errors="ignore")
+        res_dir = find_resource_folder(work_dir, theme_text)
 
-        if not old_theme_fn:
-            print(f"[!] No .ReaperTheme found inside {spec['zip_name']}")
-            return
+        # Write single clean <theme_name>.ReaperTheme and remove legacy duplicates
+        enhanced_theme = enhance_theme_file(theme_text, spec)
+        for old_tf in list(work_dir.glob("*.ReaperTheme")):
+            old_tf.unlink()
+        (work_dir / f"{spec['theme_name']}.ReaperTheme").write_text(enhanced_theme, encoding="utf-8")
 
-        old_theme_path = os.path.join(temp_dir, old_theme_fn)
-        new_theme_path = os.path.join(temp_dir, f"{spec['theme_name']}.ReaperTheme")
+        # Rename resource folder to <theme_name>
+        target_res_dir = work_dir / spec["theme_name"]
+        if res_dir != target_res_dir:
+            if target_res_dir.exists():
+                shutil.rmtree(target_res_dir)
+            shutil.move(str(res_dir), str(target_res_dir))
 
-        with open(old_theme_path, "r", encoding="utf-8", errors="ignore") as tf:
-            theme_content = tf.read()
+        rtconfig = target_res_dir / "rtconfig.txt"
+        if rtconfig.exists():
+            rt_text = rtconfig.read_text(encoding="utf-8", errors="ignore")
+            rtconfig.write_text(enhance_rtconfig(rt_text, spec), encoding="utf-8")
 
-        enhanced_theme_content = enhance_theme_file(theme_content, spec)
-        
-        with open(new_theme_path, "w", encoding="utf-8") as tf:
-            tf.write(enhanced_theme_content)
+        icons_added = unify_icons_in_folder(target_res_dir, pool)
 
-        if old_theme_path != new_theme_path and os.path.exists(old_theme_path):
-            os.remove(old_theme_path)
+        staged_zip = staging_dir / spec["out_zip"]
+        with zipfile.ZipFile(staged_zip, "w", zipfile.ZIP_DEFLATED) as out_zf:
+            for fp in sorted(work_dir.rglob("*")):
+                if fp.is_file():
+                    out_zf.write(fp, fp.relative_to(work_dir))
 
-        # 3. Rename image folder if needed
-        old_folder_path = os.path.join(temp_dir, spec["old_theme_name"])
-        new_folder_path = os.path.join(temp_dir, spec["theme_name"])
-        
-        if os.path.exists(old_folder_path) and old_folder_path != new_folder_path:
-            shutil.move(old_folder_path, new_folder_path)
-
-        # 4. Enhance rtconfig.txt inside image folder
-        rtconfig_path = os.path.join(new_folder_path, "rtconfig.txt")
-        if os.path.exists(rtconfig_path):
-            with open(rtconfig_path, "r", encoding="utf-8", errors="ignore") as rtf:
-                rt_content = rtf.read()
-            enhanced_rt_content = enhance_rtconfig(rt_content, spec)
-            with open(rtconfig_path, "w", encoding="utf-8") as rtf:
-                rtf.write(enhanced_rt_content)
-
-        # 5. Re-pack as .ReaperThemeZip
-        backup_zip = zip_path + ".bak"
-        shutil.move(zip_path, backup_zip)
-
-        with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as new_zf:
-            for root, _, files in os.walk(temp_dir):
-                for f in files:
-                    fp = os.path.join(root, f)
-                    arcname = os.path.relpath(fp, temp_dir)
-                    new_zf.write(fp, arcname)
-
-        if os.path.exists(backup_zip):
-            os.remove(backup_zip)
-
-        print(f"[+] {spec['theme_name']} enhanced and repackaged successfully.")
-
+        print(f"[+] Built {spec['out_zip']} (icons added: {icons_added})")
+        return staged_zip
     finally:
-        shutil.rmtree(temp_dir, ignore_errors=True)
+        shutil.rmtree(work_dir, ignore_errors=True)
 
-def setup_theme_adjuster():
-    scripts_cockos = "/mnt/DEV/projects/repos/julesklord/ReaFull/assets/Scripts/Cockos"
-    old_adj = os.path.join(scripts_cockos, "ReArtist_theme_adjuster.lua")
-    new_adj = os.path.join(scripts_cockos, "ReaFull_theme_adjuster.lua")
-    
-    if os.path.exists(old_adj) and not os.path.exists(new_adj):
-        with open(old_adj, "r", encoding="utf-8", errors="ignore") as f:
-            content = f.read()
-        content = content.replace("ReArtist", "ReaFull")
-        with open(new_adj, "w", encoding="utf-8") as f:
-            f.write(content)
-        print("[+] ReaFull_theme_adjuster.lua created in Scripts/Cockos/.")
+
+def main():
+    if not THEMES_DIR.is_dir():
+        raise SystemExit(f"Themes directory not found: {THEMES_DIR}")
+
+    print("[*] Collecting unified toolbar icon superset across existing themes...")
+    pool = collect_icon_superset(THEMES_DIR)
+    print(f"    Pool sizes -> 1x: {len(pool['1x'])}, 150%: {len(pool['150'])}, 200%: {len(pool['200'])}")
+
+    staging_dir = Path(tempfile.mkdtemp(prefix="reafull_themes_stage_"))
+    try:
+        built_zips = [build_theme(spec, pool, staging_dir) for spec in THEME_SPECS]
+
+        # Validate all staged zips before modifying THEMES_DIR
+        for zp in built_zips:
+            assert zp.exists() and zp.stat().st_size > 100_000, f"Invalid staged zip: {zp}"
+            with zipfile.ZipFile(zp, "r") as zf:
+                assert zf.testzip() is None, f"Corrupt zip detected: {zp}"
+
+        # Move built zips into place
+        for zp in built_zips:
+            shutil.move(str(zp), str(THEMES_DIR / zp.name))
+
+        # Remove obsolete zips that are not one of the 4 outputs
+        target_names = {s["out_zip"] for s in THEME_SPECS}
+        for old_name in OBSOLETE_ZIPS:
+            if old_name not in target_names:
+                old_path = THEMES_DIR / old_name
+                if old_path.exists():
+                    old_path.unlink()
+                    print(f"[-] Removed obsolete theme: {old_name}")
+
+        data_added = sync_data_toolbar_icons(pool)
+        print(f"[+] Synced {data_added} toolbar icons to Data/toolbar_icons/")
+        print("[OK] Consolidated into 4 stylized ReaFull themes.")
+    finally:
+        shutil.rmtree(staging_dir, ignore_errors=True)
+
 
 if __name__ == "__main__":
-    for spec in THEME_SPECS:
-        process_theme(spec)
-    setup_theme_adjuster()
-    print("\n[+] All ReaFull themes enhanced with custom signature styling!")
+    main()

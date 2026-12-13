@@ -105,7 +105,7 @@ case "$ACTION_CHOICE" in
 
         if [[ "$CONFIRM_UNINSTALL" =~ ^[yYsS] ]]; then
             # Remove themes
-            rm -f "$CONFIG_DIR/ColorThemes/ReaFull"*.ReaperThemeZip
+            rm -f "$CONFIG_DIR/ColorThemes/ReaFull"*.ReaperThemeZip "$CONFIG_DIR/ColorThemes/ReaPT"*.ReaperThemeZip
             rm -f "$CONFIG_DIR/Splash ReaFull.png"
             # Remove JSFX Suites
             rm -rf "$CONFIG_DIR/Effects/ReaFull Analog FX"

@@ -142,12 +142,10 @@ purpose of each plugin is evident at a glance.
 
 | Theme | Description |
 | :--- | :--- |
-| ReaFull PT Dark | Pro Tools Dark modern styling (default) |
-| ReaFull PT Classic | Classic Pro Tools signature colorway |
-| ReaFull Pro | Flagship analog console aesthetic |
-| ReaFull Dark | Deep high-contrast studio dark |
-| ReaFull Gray | Neutral studio slate |
-| ReaFull Light | Clean daylight high-visibility |
+| **ReaPT** | Pro Tools Dark workstation styling (default) |
+| **ReaPTC** | Pro Tools Classic studio gray colorway |
+| **ReaFull** | Standard balanced studio slate |
+| **ReaFull Pro** | Obsidian dark flagship console |
 
 **Studio Fonts**: Electrolize, Frozen Crystal, Orbitron, Roboto, Open Sans, Alarm Clock -- installed to `~/.local/share/fonts/ReaFull/` with fontconfig registration.
 
@@ -168,7 +166,7 @@ Pro Tools-style editing workflow: ripple per-track, grid snap, smart tool emulat
 
 | Identifier | Description | Size |
 | :--- | :--- | :--- |
-| `themes` | ReaFull PT Dark, PT Classic, Pro, Dark, Gray, Light themes | ~15 MB |
+| `themes` | ReaPT, ReaPTC, ReaFull, ReaFull Pro themes & unified icons | ~11 MB |
 | `analog_fx` | ReaFull Analog FX Suite (JSFX) | ~380 MB |
 | `digital_fx` | ReaFull Digital FX Suite (JSFX) | ~221 MB |
 | `community_fx` | Saike, Sonic Anomaly, tilr, Liteon, LOSER, Stillwell, Schwa, Mawi | ~34 MB |
@@ -187,14 +185,16 @@ Pro Tools-style editing workflow: ripple per-track, grid snap, smart tool emulat
 
 ## ReaFull Hub (In-DAW Manager)
 
-The ReaFull Hub is a graphical management console accessible from within REAPER:
+The ReaFull Hub is a dockable, zero-dependency in-DAW studio console accessible from within REAPER, featuring a live session bar (project name, BPM, track/selection count, audio latency) and 6 dedicated workspaces:
 
-- **Doctor & Health**: Live audio driver telemetry (sample rate, buffer, latency, backend detection), SWS/ReaPack extension status, per-component install verification.
-- **Modules & Presets**: Interactive component selector with quick presets (ReaTooled, Core, Full, Minimal). Install or update directly from the DAW.
-- **Workflow & Themes**: Instant theme switching without REAPER restart. Quick-access toggles for ripple editing, grid snap, and mixer view.
-- **System Settings**: Profile integration, autostart configuration, documentation links.
+- **1. Studio**: Undoable mix-bus routing (`DRUMS BUS`, `BASS BUS`, `GUITARS BUS`, `VOCALS BUS`, `FX BUS`, or custom), parallel aux sends (`Reverb`, `Delay`, `Parallel Comp`), fader gain-staging (`±3 dB`, `0 dB` reset), track FX bypass/cleanup, quick metering/console inserts (`T-Meter`, `VU Meter`, `T-FFT`, `SolidBus`, `Fat-Tape`, `Pulse-EQ`), screenset launcher (`F7`/`F8`/`F9`), and live workflow toggles (Grid Snap, Ripple, Metronome, Mixer, Auto-Crossfade, SWS AutoColor).
+- **2. FX Rack**: Searchable, scrollable browser across `FXChains`, `StripTease` channel strips, `ReaFull Analog FX`, and `ReaFull Digital FX` with one-click insert to Selected Tracks, Master, or Monitor FX.
+- **3. Templates**: Category-filtered launcher for all 17 Track Template categories and genre Project Templates (opened safely in a new tab).
+- **4. Themes**: Instant switcher across the 4 ReaFull themes plus a live **Color Picker** (RGB sliders, native color wheel, quick accent moods, per-theme Save/Reset) and live **Theme Adjuster** (`ThemeLayout_SetParameter`) compatible with any loaded theme.
+- **5. Modules**: Interactive 14-component selector with quick presets (`ReaTooled`, `Core`, `Full`, `Themes & SWS`, `Minimal`) for overlay installation and updates.
+- **6. System**: Audio driver/latency telemetry, SWS/ReaPack health check, GitHub release update checker, profile shortcuts, and autostart configuration.
 
-Access via `Actions > Show action list > Scripts > ReaFull_Hub.lua`.
+Access via `Actions > Show action list > Scripts > ReaFull_Hub.lua` (keyboard shortcuts `1`–`6` switch tabs, `/` focuses search).
 
 The **ReaFull Updater** (`ReaFull_Updater.lua`) provides background release checking, one-click updates, and ReaPack synchronization.
 
@@ -257,7 +257,7 @@ Menu options:
 
 ## First 15 Minutes
 
-1. **Launch REAPER** -- The ReaFull PT Dark theme loads automatically.
+1. **Launch REAPER** -- The **ReaPT** theme loads automatically.
 2. **Screensets**:
    - `F7` -- Edit & Arrangement View
    - `F8` -- Analog Mixing Console View

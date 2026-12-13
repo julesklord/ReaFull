@@ -183,7 +183,7 @@ class Colors:
 COMPONENTS = {
     "themes": {
         "name": "Visual Themes & Splash Screen",
-        "desc": "ReaFull PT Dark (default), PT Classic, Pro, Dark, Gray, Light themes and splash screen",
+        "desc": "ReaPT (default), ReaPTC, ReaFull, ReaFull Pro themes and splash screen",
         "folders": [("ColorThemes", "ColorThemes"), ("branding/Splash ReaFull.png", "Splash ReaFull.png")],
         "inis": ["reaper-themeconfig.ini"],
         "default": True
@@ -966,7 +966,7 @@ def merge_reaper_ini(selected_keys, target_dir, logger, dry_run=False):
     # Explicitly enforce ReaFull branding and theme in reaper.ini when themes is selected
     if "themes" in selected_keys:
         splash_path = os.path.join(target_dir, "Splash ReaFull.png")
-        theme_path = os.path.join(target_dir, "ColorThemes/ReaFull PT Dark.ReaperThemeZip")
+        theme_path = os.path.join(target_dir, "ColorThemes/ReaPT.ReaperThemeZip")
         preserved_kvs["splashimage"] = splash_path
         preserved_kvs["lastthemefn5"] = theme_path
         preserved_kvs["splash"] = "1"
@@ -986,7 +986,7 @@ def merge_reaper_ini(selected_keys, target_dir, logger, dry_run=False):
                     merged_reaper_lines.append(f"{k_trim}={preserved_kvs[k_trim]}\n")
                     seen_reaper_keys.add(k_trim)
                 elif k_trim == "lastthemefn5" and "themes" in selected_keys:
-                    theme_path = os.path.join(target_dir, "ColorThemes/ReaFull PT Dark.ReaperThemeZip")
+                    theme_path = os.path.join(target_dir, "ColorThemes/ReaPT.ReaperThemeZip")
                     merged_reaper_lines.append(f"lastthemefn5={theme_path}\n")
                     seen_reaper_keys.add(k_trim)
                 elif k_trim == "splashimage" and "themes" in selected_keys:
@@ -1005,7 +1005,7 @@ def merge_reaper_ini(selected_keys, target_dir, logger, dry_run=False):
 
     if "themes" in selected_keys:
         if "lastthemefn5" not in seen_reaper_keys:
-            merged_reaper_lines.append(f"lastthemefn5={os.path.join(target_dir, 'ColorThemes/ReaFull PT Dark.ReaperThemeZip')}\n")
+            merged_reaper_lines.append(f"lastthemefn5={os.path.join(target_dir, 'ColorThemes/ReaPT.ReaperThemeZip')}\n")
         if "splashimage" not in seen_reaper_keys:
             merged_reaper_lines.append(f"splashimage={os.path.join(target_dir, 'Splash ReaFull.png')}\n")
 
