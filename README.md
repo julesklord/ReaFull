@@ -19,18 +19,6 @@
 
 ReaFull transforms Cockos REAPER on Linux into a complete studio environment for music production, mixing, and mastering. It deploys analog-modeled JSFX consoles, surgical digital DSP, 200+ track templates, genre-based project templates, studio typography, Pro Tools workflow emulation, and the ReaFull Hub in-DAW manager through a single automated installer.
 
-## Preview
-
-<p align="center">
-  <img src="docs/screenshots/reaper-tuned.png" alt="REAPER tuned with ReaFull" width="100%" />
-</p>
-<p align="center"><em>REAPER tuned with ReaFull — themed workspace, custom layout, and production-ready defaults.</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/reafull-hub.png" alt="ReaFull Hub in-DAW manager" width="100%" />
-</p>
-<p align="center"><em>ReaFull Hub — in-DAW manager for modules, themes, health checks, and updates.</em></p>
-
 ## Table of Contents
 
 - [System Requirements](#system-requirements)
