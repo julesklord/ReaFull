@@ -154,25 +154,57 @@ def check_reafull(target_dir=None, components=None, quiet=False):
 
     # 2. Check Themes (if themes selected or full check)
     if check_all or "themes" in components:
-        theme_pro = os.path.join(target_dir, "ColorThemes", "ReaFull Pro.ReaperThemeZip")
-        if os.path.exists(theme_pro):
-            if not quiet: print("[OK] ReaFull Pro theme installed.")
+        official_themes = [
+            "ReaPT.ReaperThemeZip",
+            "ReaPTC.ReaperThemeZip",
+            "ReaFull.ReaperThemeZip",
+            "ReaFull Pro.ReaperThemeZip",
+        ]
+        missing_themes = [t for t in official_themes if not os.path.exists(os.path.join(target_dir, "ColorThemes", t))]
+        if not missing_themes:
+            if not quiet: print("[OK] All 4 official ReaFull/ReaPT themes installed.")
             checks_passed += 1
         else:
-            issues.append("ReaFull Pro theme not found in ColorThemes/")
-            if not quiet: print("[WARN] ReaFull Pro theme not found in ColorThemes.")
+            issues.append(f"Missing theme(s) in ColorThemes/: {', '.join(missing_themes)}")
+            if not quiet: print(f"[WARN] Missing theme(s) in ColorThemes/: {', '.join(missing_themes)}")
 
     # 3. Check JSFX Suites (if analog_fx or digital_fx selected or full check)
-    if check_all or "analog_fx" in components or "digital_fx" in components:
+    if check_all or "analog_fx" in components:
         analog_fx = os.path.join(target_dir, "Effects", "ReaFull Analog FX")
-        digital_fx = os.path.join(target_dir, "Effects", "ReaFull Digital FX")
-
-        if os.path.exists(analog_fx) and os.path.exists(digital_fx):
-            if not quiet: print("[OK] ReaFull Analog FX & Digital FX JSFX suites verified.")
+        if os.path.exists(analog_fx):
+            if not quiet: print("[OK] ReaFull Analog FX JSFX suite verified.")
             checks_passed += 1
         else:
-            issues.append("ReaFull JSFX suites missing in Effects/")
-            if not quiet: print("[WARN] ReaFull JSFX suites missing in Effects/.")
+            issues.append("ReaFull Analog FX suite missing in Effects/")
+            if not quiet: print("[WARN] ReaFull Analog FX suite missing in Effects/.")
+
+    if check_all or "digital_fx" in components:
+        digital_fx = os.path.join(target_dir, "Effects", "ReaFull Digital FX")
+        if os.path.exists(digital_fx):
+            if not quiet: print("[OK] ReaFull Digital FX JSFX suite verified.")
+            checks_passed += 1
+        else:
+            issues.append("ReaFull Digital FX suite missing in Effects/")
+            if not quiet: print("[WARN] ReaFull Digital FX suite missing in Effects/.")
+
+    if check_all or (components and "community_fx" in components):
+        saike_fx = os.path.join(target_dir, "Effects", "Saike Tools")
+        tilr_fx = os.path.join(target_dir, "Effects", "Tilr")
+        if os.path.exists(saike_fx) and os.path.exists(tilr_fx):
+            if not quiet: print("[OK] Community FX suites (Saike Tools, Tilr, ...) verified.")
+            checks_passed += 1
+        else:
+            issues.append("Community FX suites missing in Effects/")
+            if not quiet: print("[WARN] Community FX suites missing in Effects/.")
+
+    if check_all or (components and "hub" in components):
+        hub_lua = os.path.join(target_dir, "Scripts", "ReaFull", "ReaFull_Hub.lua")
+        if os.path.exists(hub_lua):
+            if not quiet: print("[OK] ReaFull Hub & Auto-Updater scripts verified.")
+            checks_passed += 1
+        else:
+            issues.append("ReaFull_Hub.lua missing in Scripts/ReaFull/")
+            if not quiet: print("[WARN] ReaFull_Hub.lua missing in Scripts/ReaFull/.")
 
     # 4. Check Fonts (if fonts selected or full check)
     if check_all or "fonts" in components:
@@ -297,11 +329,11 @@ def check_reafull(target_dir=None, components=None, quiet=False):
 
 def main():
     parser = argparse.ArgumentParser(description="ReaFull Health Check & Verification Utility")
-    parser.add_argument("target_dir", nargs="?", default=None, help="Directorio de configuración de REAPER a verificar o directorio de plantillas")
-    parser.add_argument("--target", "-t", default=None, help="Directorio objetivo de configuración")
-    parser.add_argument("--templates", action="store_true", help="Modo de validación de plantillas (config_templates)")
-    parser.add_argument("--components", "-c", default=None, help="Lista de componentes instalados separados por coma")
-    parser.add_argument("--quiet", "-q", action="store_true", help="Modo silencioso (solo exit code)")
+    parser.add_argument("target_dir", nargs="?", default=None, help="REAPER configuration directory or templates directory to verify")
+    parser.add_argument("--target", "-t", default=None, help="Target configuration directory")
+    parser.add_argument("--templates", action="store_true", help="Validate templates directory (config_templates)")
+    parser.add_argument("--components", "-c", default=None, help="Comma-separated list of installed components")
+    parser.add_argument("--quiet", "-q", action="store_true", help="Quiet mode (exit code only)")
     args = parser.parse_args()
 
     target = args.target or args.target_dir

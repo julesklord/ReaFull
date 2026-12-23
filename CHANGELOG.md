@@ -9,6 +9,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ---
 
+## [2026.3.6] - 2026-12-23
+
+### Added
+- **Lightweight `hub` component**: separated `Scripts/ReaFull/` and `Scripts/__startup.lua` into a dedicated `hub` component included in `reatooled`, `pro-tools`, `core`, and `full` presets, with installed component tracking via `.reafull_manifest`.
+- **Template & FXChain hydrator**: added `scripts/hydrate_templates_and_chains.py` for template and FX chain maintenance.
+- **Versioned asset cache invalidation**: `install.sh` and `install.py` now track `~/.cache/reafull/.assets_version` and automatically refresh stale cached assets on version upgrades.
+- **`aarch64` Python ReaScript detection**: added `/usr/lib/aarch64-linux-gnu` to `merge_reaper_ini()` Python library discovery.
+
+### Changed
+- **Theme lineup rebrand**: unified official themes to `ReaPT` (default), `ReaPTC`, `ReaFull`, and `ReaFull Pro` across installer, templates, Hub, and docs.
+- **Unified presets & English CLI**: hoisted `REAPRESETS` as single source of truth shared between CLI and `interactive_menu()`, and standardized installer/verifier CLI messages to English.
+- **CI quality gates**: expanded `.github/workflows/ci.yml` with `luac -p`, `shellcheck`, full `scripts/*.py` compilation, `VERSION` parity gate, strict read-only `--dry-run` check, and single-component deployment test.
+- Asset tarball bumped to `reafull-assets-v2026.3.6.tar.gz` (SHA-256: `ee29ff9bb4eddfaca8f1bef80e50924866f92a0c42f00892b8138408bdef9a31`).
+
+### Fixed
+- **Linux case-sensitivity in `community_fx`**: fixed folder mappings in `install.py` and `audit_licenses.py` (`Tilr`, `loser`, `sstillwell`, `schwa`, `ReaFull Digital FX/Sonic Anomaly`) and added `[MISSING]` warnings in `deploy_components()`.
+- **Strict read-only `--dry-run`**: `Logger` no longer creates the target directory or log file during dry runs.
+- **Uninstaller (`uninstall.sh`)**: now clears `ReaPT` theme references in `reaper.ini`, removes `.reafull_manifest`, and uses `cp -R`.
+- **Verification & Audit (`verify_installation.py`, `audit_licenses.py`)**: checks all 4 official themes, validates `analog_fx`/`digital_fx`/`community_fx`/`hub` independently, and fails license audit when cataloged modules are missing.
+- **Non-blocking Updater (`ReaFull_Updater.lua`)**: switched updates to asynchronous `reaper.defer` execution using `.reafull_manifest` components and removed unverified remote script execution.
+
+---
+
 ## [2026.3.5] - 2026-11-18
 
 ### Fixed

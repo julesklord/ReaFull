@@ -21,14 +21,13 @@ KNOWN_MODULES = {
     "Effects/ReaFull Analog FX": {"license": "LGPL-3.0 / GPL-3.0", "author": "Tukan Studios, John Matthews, Edu Serra"},
     "Effects/ReaFull Digital FX": {"license": "LGPL-3.0 / GPL-3.0", "author": "JustinRX, StevieKeys, Edu Serra"},
     "Effects/Saike Tools": {"license": "GPL-3.0", "author": "Joep Vanlier (Saike)"},
-    "Effects/Sonic Anomaly": {"license": "GPL-3.0", "author": "Stige T (Sonic Anomaly)"},
-    "Effects/tilr": {"license": "GPL-3.0 / MIT", "author": "Tiago LR (tilr)"},
+    "Effects/ReaFull Digital FX/Sonic Anomaly": {"license": "GPL-3.0", "author": "Stige T (Sonic Anomaly)"},
+    "Effects/Tilr": {"license": "GPL-3.0 / MIT", "author": "Tiago LR (tilr)"},
     "Effects/StripTease": {"license": "GPL-3.0", "author": "ericdevcire / ReaFull"},
     "Effects/Liteon": {"license": "GPL-2.0 / Freeware", "author": "Liteon"},
-    "Effects/LOSER": {"license": "LGPL-2.1 / GPL-2.0", "author": "Michael Loser (LOSER)"},
-    "Effects/stillwell": {"license": "GPL-2.0 / Cockos JSFX", "author": "Scott Stillwell (sstillwell)"},
-    "Effects/Mawi": {"license": "Freeware / Open Source", "author": "Mawi"},
-    "Effects/Schwa": {"license": "Cockos JSFX License", "author": "Cockos Inc / Schwa"},
+    "Effects/loser": {"license": "LGPL-2.1 / GPL-2.0", "author": "Michael Loser (LOSER)"},
+    "Effects/sstillwell": {"license": "GPL-2.0 / Cockos JSFX", "author": "Scott Stillwell (sstillwell)"},
+    "Effects/schwa": {"license": "Cockos JSFX License", "author": "Cockos Inc / Schwa"},
     "Fonts": {"license": "OFL-1.1 / Apache-2.0", "author": "Google Fonts / Typodermic"},
     "FXChains": {"license": "MIT / CC-0", "author": "ReaFull Community"},
     "KeyMaps": {"license": "MIT", "author": "ReaFull Community"},
@@ -93,6 +92,10 @@ def audit_licenses(quiet=False):
                 missing_assets.append(mod_path)
         if not quiet:
             print(f"[OK] Verified {verified_modules} asset modules in local repository tree.")
+        if missing_assets:
+            if not quiet:
+                print(f"[FAIL] Missing cataloged asset modules: {', '.join(missing_assets)}")
+            return False
     else:
         if not quiet:
             print("[INFO] assets/ directory not present locally (standalone source mode). Skipping disk scan.")

@@ -26,10 +26,11 @@ import urllib.request
 import tarfile
 from datetime import datetime
 
-VERSION = "2026.3.5"
+VERSION = "2026.3.6"
 ASSETS_RELEASE_URL = f"https://github.com/julesklord/ReaFull/releases/download/v{VERSION}/reafull-assets-v{VERSION}.tar.gz"
 
 KNOWN_HASHES = {
+    "reafull-assets-v2026.3.6.tar.gz": "ee29ff9bb4eddfaca8f1bef80e50924866f92a0c42f00892b8138408bdef9a31",
     "reafull-assets-v2026.3.5.tar.gz": "d395f77f492d03a44815cca38b9538563ac6722b54600aa3d2755bd242aadc22",
     "reafull-assets-v2026.3.4.tar.gz": "748bceb1458e9d6d4b8dbef1f037add18b88032044bbf34da6de9d198539796d",
     "reafull-assets-v2026.3.3.tar.gz": "6ad3ae8c6e288ef7749b324e2bfdb6c21aa58cb99290d537397b03083d272030",
@@ -141,12 +142,24 @@ def ensure_assets_available(custom_assets_dir=None, quiet=False):
 
     cache_dir = os.path.expanduser("~/.cache/reafull")
     cache_assets = os.path.join(cache_dir, "assets")
-    if os.path.exists(cache_assets) and os.path.exists(os.path.join(cache_assets, "Effects")):
+    version_file = os.path.join(cache_dir, ".assets_version")
+    cached_version = ""
+    if os.path.exists(version_file):
+        try:
+            with open(version_file, "r", encoding="utf-8") as vf:
+                cached_version = vf.read().strip()
+        except Exception:
+            cached_version = ""
+
+    if os.path.exists(cache_assets) and os.path.exists(os.path.join(cache_assets, "Effects")) and cached_version == VERSION:
         ASSETS_DIR = cache_assets
         return True
 
+    if os.path.exists(cache_assets):
+        shutil.rmtree(cache_assets, ignore_errors=True)
+
     if not quiet:
-        print(f"\n\033[1m\033[96m[*] Descargando componentes de estudio ReaFull (GitHub CDN)...\033[0m")
+        print(f"\n\033[1m\033[96m[*] Downloading ReaFull studio assets (GitHub CDN)...\033[0m")
 
     os.makedirs(cache_dir, exist_ok=True)
     tar_path = os.path.join(cache_dir, f"reafull-assets-v{VERSION}.tar.gz")
@@ -156,15 +169,17 @@ def ensure_assets_available(custom_assets_dir=None, quiet=False):
 
     try:
         if not quiet:
-            print(f"  -> Descomprimiendo suites JSFX, temas y plantillas con validación de rutas...")
+            print(f"  -> Extracting JSFX suites, themes, and templates with path validation...")
         safe_extract_tar(tar_path, cache_dir)
+        with open(version_file, "w", encoding="utf-8") as vf:
+            vf.write(VERSION + "\n")
         ASSETS_DIR = cache_assets
         if not quiet:
-            print(f"\033[92m[OK] Componentes de audio listos.\033[0m\n")
+            print(f"\033[92m[OK] Audio assets ready.\033[0m\n")
         return True
     except Exception as e:
         if not quiet:
-            print(f"\n\033[91m[ERROR] No se pudieron extraer los assets: {e}\033[0m")
+            print(f"\n\033[91m[ERROR] Failed to extract assets: {e}\033[0m")
         return False
 
 # Color formatting helpers for terminal output
@@ -207,13 +222,12 @@ COMPONENTS = {
         "desc": "Integrated and optimized community tools",
         "folders": [
             ("Effects/Saike Tools", "Effects/Saike Tools"),
-            ("Effects/Sonic Anomaly", "Effects/Sonic Anomaly"),
-            ("Effects/tilr", "Effects/tilr"),
+            ("Effects/ReaFull Digital FX/Sonic Anomaly", "Effects/ReaFull Digital FX/Sonic Anomaly"),
+            ("Effects/Tilr", "Effects/Tilr"),
             ("Effects/Liteon", "Effects/Liteon"),
-            ("Effects/LOSER", "Effects/LOSER"),
-            ("Effects/stillwell", "Effects/stillwell"),
-            ("Effects/Mawi", "Effects/Mawi"),
-            ("Effects/Schwa", "Effects/Schwa"),
+            ("Effects/loser", "Effects/loser"),
+            ("Effects/sstillwell", "Effects/sstillwell"),
+            ("Effects/schwa", "Effects/schwa"),
         ],
         "inis": [],
         "default": True
@@ -292,13 +306,37 @@ COMPONENTS = {
         "inis": ["reaper-protools.template.ini"],
         "default": False
     },
+    "hub": {
+        "name": "ReaFull Hub & Auto-Updater",
+        "desc": "In-DAW studio console (ReaFull_Hub.lua), Auto-Updater, and startup hook",
+        "folders": [
+            ("Scripts/ReaFull", "Scripts/ReaFull"),
+            ("Scripts/__startup.lua", "Scripts/__startup.lua"),
+        ],
+        "inis": [],
+        "default": True
+    },
+}
+
+REAPRESETS = {
+    "reatooled": ["themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode", "hub"],
+    "full": list(COMPONENTS.keys()),
+    "core": ["themes", "analog_fx", "digital_fx", "templates", "sws_autocolor", "menus_toolbars", "fonts", "extensions", "docs", "hub"],
+    "minimal": ["themes", "fonts"],
+    "fx-only": ["analog_fx", "digital_fx", "community_fx", "presets"],
+    "themes-only": ["themes", "fonts", "sws_autocolor"],
+    "community": ["community_fx", "scripts", "presets"],
+    "pro-tools": ["themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode", "hub"],
 }
 
 class Logger:
-    def __init__(self, log_path, quiet=False):
+    def __init__(self, log_path, quiet=False, dry_run=False):
         self.log_path = log_path
         self.quiet = quiet
+        self.dry_run = dry_run
         self.log_file = None
+        if self.dry_run:
+            return
         try:
             os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
             self.log_file = open(log_path, "w", encoding="utf-8")
@@ -419,7 +457,7 @@ def detect_reaper_dir(interactive=True):
 def interactive_menu():
     keys = list(COMPONENTS.keys())
     # Default: Pro Tools Mode (ReaTooled) with ReArtist design (SWS autocolor/icons/theme) selected
-    reatooled_set = {"themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode"}
+    reatooled_set = set(REAPRESETS["reatooled"])
     selected = {k: k in reatooled_set for k in keys}
 
     while True:
@@ -474,22 +512,25 @@ def interactive_menu():
             for k in keys:
                 selected[k] = True
         elif choice in ['r', 'rt']:
-            reatooled_set = {"themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode"}
+            preset_set = set(REAPRESETS["reatooled"])
             for k in keys:
-                selected[k] = k in reatooled_set
+                selected[k] = k in preset_set
         elif choice in ['k', 'core']:
-            core_set = {"themes", "analog_fx", "digital_fx", "templates", "sws_autocolor", "menus_toolbars", "fonts", "docs"}
+            preset_set = set(REAPRESETS["core"])
             for k in keys:
-                selected[k] = k in core_set
+                selected[k] = k in preset_set
         elif choice in ['m', 'min']:
+            preset_set = set(REAPRESETS["minimal"])
             for k in keys:
-                selected[k] = k in ["themes", "fonts"]
+                selected[k] = k in preset_set
         elif choice in ['f', 'fx']:
+            preset_set = set(REAPRESETS["fx-only"])
             for k in keys:
-                selected[k] = k in ["analog_fx", "digital_fx", "community_fx", "presets"]
+                selected[k] = k in preset_set
         elif choice in ['p', 'pt']:
+            preset_set = set(REAPRESETS["pro-tools"])
             for k in keys:
-                selected[k] = k in ["themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode"]
+                selected[k] = k in preset_set
         else:
             parts = choice.replace(",", " ").split()
             for p in parts:
@@ -684,6 +725,8 @@ def deploy_components(selected_keys, target_dir, logger, profile="overlay", forc
                     src_full = os.path.join(ROOT_DIR, "assets", src_rel)
                 if os.path.exists(src_full):
                     safe_copy_item(src_full, dst_full, logger, dry_run=dry_run)
+                else:
+                    logger.warn(f"  [MISSING] Asset path not found, skipping: {src_rel}")
             continue
 
         logger.action("COMPONENT", f"Installing: {comp['name']}...")
@@ -704,6 +747,8 @@ def deploy_components(selected_keys, target_dir, logger, profile="overlay", forc
                         break
             if os.path.exists(src_full):
                 safe_copy_item(src_full, dst_full, logger, dry_run=dry_run)
+            else:
+                logger.warn(f"  [MISSING] Asset path not found, skipping: {src_rel}")
 
     # 2. Config templates associated with selected components
     active_inis = set()
@@ -769,6 +814,29 @@ def deploy_components(selected_keys, target_dir, logger, profile="overlay", forc
 
     # 4. Merge reaper.ini
     merge_reaper_ini(selected_keys, target_dir, logger, dry_run=dry_run)
+
+    # 5. Persist installed components manifest for ReaFull_Updater.lua
+    if not dry_run:
+        manifest_path = os.path.join(target_dir, ".reafull_manifest")
+        merged_keys = []
+        if profile == "overlay" and os.path.exists(manifest_path):
+            try:
+                with open(manifest_path, "r", encoding="utf-8") as mf:
+                    for line in mf:
+                        if line.startswith("components="):
+                            for k in line.split("=", 1)[1].strip().split(","):
+                                k = k.strip()
+                                if k and k in COMPONENTS and k not in merged_keys:
+                                    merged_keys.append(k)
+            except Exception:
+                pass
+        for k in selected_keys:
+            if k not in merged_keys:
+                merged_keys.append(k)
+        os.makedirs(target_dir, exist_ok=True)
+        with open(manifest_path, "w", encoding="utf-8") as mf:
+            mf.write(f"version={VERSION}\n")
+            mf.write(f"components={','.join(merged_keys)}\n")
 
 def ensure_native_extensions(target_dir, logger, dry_run=False):
     """
@@ -946,7 +1014,7 @@ def merge_reaper_ini(selected_keys, target_dir, logger, dry_run=False):
 
     # Auto-configure Python ReaScript engine in REAPER if not explicitly set
     if "python_lib" not in preserved_kvs:
-        for lib_dir in ["/usr/lib", "/usr/lib64", "/usr/lib/x86_64-linux-gnu"]:
+        for lib_dir in ["/usr/lib", "/usr/lib64", "/usr/lib/x86_64-linux-gnu", "/usr/lib/aarch64-linux-gnu"]:
             if os.path.exists(lib_dir):
                 for fn in os.listdir(lib_dir):
                     if re.match(r"^libpython3\.\d+\.so(\.1\.0)?$", fn) or fn == "libpython3.so":
@@ -1072,7 +1140,7 @@ def main():
         target_dir = detect_reaper_dir(interactive=is_interactive)
 
     log_path = args.log_file or os.path.join(target_dir, f"reafull_install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
-    logger = Logger(log_path, quiet=args.quiet)
+    logger = Logger(log_path, quiet=args.quiet, dry_run=args.dry_run)
 
     # Determine profile: if not explicitly given, default to 'overlay' if target exists and has files, else 'fresh'
     if args.profile:
@@ -1080,17 +1148,6 @@ def main():
     else:
         profile = "overlay" if os.path.exists(os.path.join(target_dir, "reaper.ini")) else "fresh"
 
-    # Component Selection Resolution — default is "reatooled" (Pro Tools workflow + ReArtist SWS AutoColor/Design)
-    REAPRESETS = {
-        "reatooled": ["themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode"],
-        "full": list(COMPONENTS.keys()),
-        "core": ["themes", "analog_fx", "digital_fx", "templates", "sws_autocolor", "menus_toolbars", "fonts", "extensions", "docs"],
-        "minimal": ["themes", "fonts"],
-        "fx-only": ["analog_fx", "digital_fx", "community_fx", "presets"],
-        "themes-only": ["themes", "fonts", "sws_autocolor"],
-        "community": ["community_fx", "scripts", "presets"],
-        "pro-tools": ["themes", "menus_toolbars", "sws_autocolor", "fonts", "extensions", "pro_tools_mode"],
-    }
     if args.all or args.preset == "full":
         selected_keys = REAPRESETS["full"]
     elif args.preset and args.preset in REAPRESETS:
@@ -1147,7 +1204,8 @@ def main():
     deploy_components(selected_keys, target_dir, logger, profile=profile, force=args.force, dry_run=args.dry_run)
 
     logger.success("ReaFull files deployed successfully.")
-    logger.info(f"Installation log saved to: {log_path}")
+    if not args.dry_run:
+        logger.info(f"Installation log saved to: {log_path}")
 
     # Run verification health check gate
     verify_script = os.path.join(ROOT_DIR, "scripts", "verify_installation.py")

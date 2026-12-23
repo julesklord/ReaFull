@@ -9,7 +9,7 @@ Shell/Python installer suite that deploys a complete REAPER DAW production envir
 - `install.py` — Main installer logic (Python 3). Entry point.
 - `install.sh` — Bash wrapper: checks deps, resolves source dir, launches `install.py`.
 - `uninstall.sh` — Interactive uninstaller & backup restore.
-- `VERSION` — Single source of truth for version (`2026.3.4`). Must match `install.py:VERSION` and `install.sh:VERSION`.
+- `VERSION` — Single source of truth for version (`2026.3.6`). Must match `install.py:VERSION` and `install.sh:VERSION`.
 - `config_templates/` — INI templates. `*.template.ini` files use `{{REAPER_CONFIG_DIR}}` placeholder (expanded at install). Static `*.ini` files must contain zero placeholders.
 - `assets/` — Git-ignored release assets (themes, JSFX, fonts, scripts). Downloaded from GitHub Releases tarball at runtime, or present locally for dev.
 - `scripts/` — Utility scripts (rebranding, audit, sanitization, verification).

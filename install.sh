@@ -13,7 +13,7 @@ C_GREEN='\033[92m'
 C_YELLOW='\033[93m'
 C_CYAN='\033[96m'
 
-VERSION="2026.3.5"
+VERSION="2026.3.6"
 
 # Reconnect stdin to TTY only if executing via curl pipe in interactive mode
 IS_QUIET=0
@@ -40,14 +40,14 @@ get_install_cmd() {
     elif command -v zypper >/dev/null 2>&1; then
         echo "sudo zypper install -y ${pkgs[*]}"
     else
-        echo "Instala manualmente: ${pkgs[*]}"
+        echo "Install manually: ${pkgs[*]}"
     fi
 }
 
 # 1. Check Python3 (Mandatory)
 if ! command -v python3 >/dev/null 2>&1; then
-    echo -e "${C_RED}[ERROR] Python 3 no está instalado en este sistema.${C_RESET}"
-    echo -e "Ejecuta el siguiente comando para instalarlo:"
+    echo -e "${C_RED}[ERROR] Python 3 is not installed on this system.${C_RESET}"
+    echo -e "Run the following command to install it:"
     echo -e "  ${C_BOLD}$(get_install_cmd python3)${C_RESET}\n"
     exit 1
 fi
@@ -62,8 +62,8 @@ if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
 fi
 
 if [ ${#RECOMMENDED_MISSING[@]} -ne 0 ] && [ "$IS_QUIET" -eq 0 ]; then
-    echo -e "${C_YELLOW}[!] Paquetes recomendados no encontrados: ${RECOMMENDED_MISSING[*]}${C_RESET}"
-    echo -e "    Comando sugerido: ${C_BOLD}$(get_install_cmd "${RECOMMENDED_MISSING[@]}")${C_RESET}\n"
+    echo -e "${C_YELLOW}[!] Recommended packages not found: ${RECOMMENDED_MISSING[*]}${C_RESET}"
+    echo -e "    Suggested command: ${C_BOLD}$(get_install_cmd "${RECOMMENDED_MISSING[@]}")${C_RESET}\n"
 fi
 
 # 3. Resolve Installation Source Directory (Local Repo vs Remote One-Liner)
@@ -73,7 +73,7 @@ TEMP_DIR=""
 if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/install.py" ]; then
     INSTALL_SRC="$SCRIPT_DIR"
 else
-    echo -e "${C_BOLD}${C_CYAN}[*] Obteniendo el instalador de ReaFull desde GitHub...${C_RESET}"
+    echo -e "${C_BOLD}${C_CYAN}[*] Fetching ReaFull installer from GitHub...${C_RESET}"
     TEMP_DIR="$(mktemp -d /tmp/reafull_setup_XXXXXX)"
     trap 'rm -rf "$TEMP_DIR"' EXIT INT TERM
 
@@ -89,11 +89,11 @@ fi
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/reafull"
 
 if [ ! -d "$INSTALL_SRC/assets" ]; then
-    if [ -d "$CACHE_DIR/assets" ] && [ -d "$CACHE_DIR/assets/Effects" ]; then
+    if [ -d "$CACHE_DIR/assets" ] && [ -d "$CACHE_DIR/assets/Effects" ] && [ -f "$CACHE_DIR/.assets_version" ] && [ "$(cat "$CACHE_DIR/.assets_version")" = "$VERSION" ]; then
         if [ "$IS_QUIET" -eq 0 ]; then
-            echo -e "${C_GREEN}[*] Utilizando assets de ReaFull en caché (~/.cache/reafull/assets)${C_RESET}"
+            echo -e "${C_GREEN}[*] Using cached ReaFull assets (~/.cache/reafull/assets, v${VERSION})${C_RESET}"
         fi
-        ln -s "$CACHE_DIR/assets" "$INSTALL_SRC/assets" 2>/dev/null || cp -rs "$CACHE_DIR/assets" "$INSTALL_SRC/assets" 2>/dev/null || true
+        ln -s "$CACHE_DIR/assets" "$INSTALL_SRC/assets" 2>/dev/null || cp -Rs "$CACHE_DIR/assets" "$INSTALL_SRC/assets" 2>/dev/null || true
     fi
 fi
 

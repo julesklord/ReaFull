@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/julesklord/ReaFull/actions"><img src="https://github.com/julesklord/ReaFull/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2026.3.5-cyan.svg" alt="Version" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2026.3.6-cyan.svg" alt="Version" /></a>
   <a href="https://github.com/julesklord/ReaFull/releases"><img src="https://img.shields.io/github/downloads/julesklord/ReaFull/total.svg" alt="Downloads" /></a>
 </p>
 
@@ -84,9 +84,9 @@ The interactive selector guides you through component selection. Defaults to the
 
 | Preset | Components | Size |
 | :--- | :--- | :--- |
-| `reatooled` | Themes, menus/toolbars, SWS AutoColor, fonts, extensions, Pro Tools mode | ~60 MB |
+| `reatooled` | Themes, menus/toolbars, SWS AutoColor, fonts, extensions, Pro Tools mode, Hub | ~60 MB |
 | `pro-tools` | Identical to `reatooled` | ~60 MB |
-| `core` | Themes, analog + digital FX, templates, SWS, menus, fonts, extensions, docs | ~670 MB |
+| `core` | Themes, analog + digital FX, templates, SWS, menus, fonts, extensions, docs, Hub | ~670 MB |
 | `minimal` | Themes, fonts | ~20 MB |
 | `fx-only` | Analog + digital + community FX, presets | ~640 MB |
 | `themes-only` | Themes, fonts, SWS AutoColor | ~20 MB |
@@ -136,7 +136,7 @@ purpose of each plugin is evident at a glance.
 | `Generators/` | T-Tone, T-Pink, T-White | Tone, pink and white noise generators |
 | `Utility/` | T-Tool | Utility signal tool |
 
-**Community Suites** -- Saike Tools, Sonic Anomaly, tilr, Liteon, LOSER, Stillwell, Schwa, Mawi.
+**Community Suites** -- Saike Tools, Sonic Anomaly, Tilr, Liteon, loser, sstillwell, schwa.
 
 ### Themes & Typography
 
@@ -169,7 +169,7 @@ Pro Tools-style editing workflow: ripple per-track, grid snap, smart tool emulat
 | `themes` | ReaPT, ReaPTC, ReaFull, ReaFull Pro themes & unified icons | ~11 MB |
 | `analog_fx` | ReaFull Analog FX Suite (JSFX) | ~380 MB |
 | `digital_fx` | ReaFull Digital FX Suite (JSFX) | ~221 MB |
-| `community_fx` | Saike, Sonic Anomaly, tilr, Liteon, LOSER, Stillwell, Schwa, Mawi | ~34 MB |
+| `community_fx` | Saike, Sonic Anomaly, Tilr, Liteon, loser, sstillwell, schwa | ~34 MB |
 | `templates` | 17 TrackTemplate categories & genre ProjectTemplates | ~6 MB |
 | `sws_autocolor` | SWS AutoColor rules, track icons, data files | ~44 MB |
 | `menus_toolbars` | Floating toolbars, screensets, keymaps, mouse modifiers | ~3 MB |
@@ -179,6 +179,7 @@ Pro Tools-style editing workflow: ripple per-track, grid snap, smart tool emulat
 | `striptease` | StripTease Modular Mixer Strip Suite | ~5 MB |
 | `extensions` | SWS Extension & ReaPack binaries (`UserPlugins/`) | ~6 MB |
 | `pro_tools_mode` | Pro Tools Mode keymaps & config (ReaTooled) | ~3 KB |
+| `hub` | ReaFull Hub & Auto-Updater (`Scripts/ReaFull/`, `__startup.lua`) | ~0.2 MB |
 | `docs` | Resource guide and manual references | < 1 KB |
 
 ---
@@ -191,7 +192,7 @@ The ReaFull Hub is a dockable, zero-dependency in-DAW studio console accessible 
 - **2. FX Rack**: Searchable, scrollable browser across `FXChains`, `StripTease` channel strips, `ReaFull Analog FX`, and `ReaFull Digital FX` with one-click insert to Selected Tracks, Master, or Monitor FX.
 - **3. Templates**: Category-filtered launcher for all 17 Track Template categories and genre Project Templates (opened safely in a new tab).
 - **4. Themes**: Instant switcher across the 4 ReaFull themes plus a live **Color Picker** (RGB sliders, native color wheel, quick accent moods, per-theme Save/Reset) and live **Theme Adjuster** (`ThemeLayout_SetParameter`) compatible with any loaded theme.
-- **5. Modules**: Interactive 14-component selector with quick presets (`ReaTooled`, `Core`, `Full`, `Themes & SWS`, `Minimal`) for overlay installation and updates.
+- **5. Modules**: Interactive 15-component selector with quick presets (`ReaTooled`, `Core`, `Full`, `Themes & SWS`, `Minimal`) for overlay installation and updates.
 - **6. System**: Audio driver/latency telemetry, SWS/ReaPack health check, GitHub release update checker, profile shortcuts, and autostart configuration.
 
 Access via `Actions > Show action list > Scripts > ReaFull_Hub.lua` (keyboard shortcuts `1`–`6` switch tabs, `/` focuses search).

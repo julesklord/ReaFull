@@ -91,7 +91,7 @@ case "$ACTION_CHOICE" in
 
         if [[ "$CONFIRM_RESTORE" =~ ^[yYsS] ]]; then
             rm -rf "$CONFIG_DIR"
-            cp -r "$SELECTED_BACKUP" "$CONFIG_DIR"
+            cp -R "$SELECTED_BACKUP" "$CONFIG_DIR"
             echo -e "${C_GREEN}[OK] Backup restored successfully!${C_RESET}"
         else
             echo "Restore cancelled."
@@ -115,11 +115,11 @@ case "$ACTION_CHOICE" in
             rm -rf "$CONFIG_DIR/Scripts/ReaFull"
             rm -rf "$CONFIG_DIR/Scripts/StripTease"
             rm -rf "$CONFIG_DIR/FXChains/StripTease"
-            # Remove .reafull reference INI copies
-            rm -f "$CONFIG_DIR/"*.reafull
-            # Reset theme/splash keys in reaper.ini if pointing to deleted ReaFull assets
+            # Remove .reafull reference INI copies and manifest
+            rm -f "$CONFIG_DIR/"*.reafull "$CONFIG_DIR/.reafull_manifest"
+            # Reset theme/splash keys in reaper.ini if pointing to deleted ReaFull/ReaPT assets
             if [ -f "$CONFIG_DIR/reaper.ini" ]; then
-                sed -i '/^lastthemefn5=.*ReaFull/d; /^splashimage=.*Splash ReaFull\.png/d' "$CONFIG_DIR/reaper.ini"
+                sed -i '/^lastthemefn5=.*\(ReaFull\|ReaPT\)/d; /^splashimage=.*Splash ReaFull\.png/d' "$CONFIG_DIR/reaper.ini"
             fi
             # Remove Fonts
             FONTS_DIR="$HOME/.local/share/fonts/ReaFull"
